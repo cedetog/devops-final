@@ -9,3 +9,7 @@ GitHub Actions запускает lint при push и pull request в main и de
 Запустить сервисы: docker compose up -d. Prometheus доступен на http://localhost:9090/targets. Grafana доступна на http://localhost:3001. Источник данных Prometheus добавляется из конфигурации Compose.
 
 Развёртывание: ansible-playbook -i localhost, deploy.yml. При запуске с образом из GHCR передать переменную app_image через -e. Плейбук копирует параметры в /opt/devops-final и поднимает стек.
+
+## Проверка после развёртывания
+
+Команда docker compose ps показывает состояние трёх служб. Проверяйте цель app на странице Prometheus /targets.
