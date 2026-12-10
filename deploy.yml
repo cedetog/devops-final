@@ -1,0 +1,44 @@
+---
+- name: Deploy DevOps Final
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: true
+  vars:
+    deploy_path: /opt/devops-final
+    app_image: devops-final:local
+  tasks:
+    - name: Check Docker
+      ansible.builtin.command: docker --version
+      register: docker_check
+      changed_when: false
+      failed_when: false
+
+    - name: Install Docker and Compose if missing
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2]
+        state: present
+        update_cache: true
+      when: docker_check.rc != 0
+
+    - name: Create the application directory
+      ansible.builtin.file:
+        path: "{{ deploy_path }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy stack configuration
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/{{ item }}"
+        dest: "{{ deploy_path }}/{{ item }}"
+        mode: "0644"
+      loop: [docker-compose.yml, prometheus.yml]
+
+    - name: Start the stack
+      ansible.builtin.command: docker compose up -d
+      args:
+        chdir: "{{ deploy_path }}"
+      environment:
+        APP_IMAGE: "{{ app_image }}"
+      register: compose_up
+      changed_when: compose_up.stderr is search('\b(Creating|Created|Starting|Started|Recreating|Recreated|Pulling|Pulled)\b')
